@@ -2,7 +2,7 @@
 # Full registration for one brain, from the brainreg output, the widefield image and the trial averages only:
 # cache -> global start -> brain axes -> local fit (vessels) -> final outputs -> figure panels
 # -> borders at the chosen layer (config.LAYER) -> standard atlas space (surface and that layer).
-# Usage: ./run_pipeline.sh PB105          (paths, priors and per-brain settings: config.py)
+# Usage: ./run_wf_registration.sh PB105          (paths, priors and per-brain settings: config.py)
 set -euo pipefail
 B=$1
 P=${PYTHON:-python}

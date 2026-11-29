@@ -65,8 +65,8 @@ All paths and settings are in `config.py`:
 ## Running
 
 ```bash
-./run_pipeline.sh <brain>                       # e.g. ./run_pipeline.sh PB105
-PYTHON=/path/to/python ./run_pipeline.sh <brain>  # with a specific interpreter
+./run_wf_registration.sh <brain>                 # e.g. ./run_wf_registration.sh PB105
+PYTHON=/path/to/python ./run_wf_registration.sh <brain>  # with a specific interpreter
 ```
 
 The view searches run 100–150 fits in parallel (one process per CPU core). A brain takes about 6 min on 112 cores.
