@@ -217,4 +217,4 @@ and layer) uses one colour scale and the atlas-space scheme: inferno, grey area 
 
 ## Credits
 
-Lana Smith (LSENS, EPFL), building on an earlier pipeline by Clara Delandre, Paola Biocchi and Zhiyan Liao.
+Lana Smith (LSENS, EPFL), building on an earlier pipeline by Pol Bech, Clara Delandre, Paola Biocchi and Zhiyan Liao.
