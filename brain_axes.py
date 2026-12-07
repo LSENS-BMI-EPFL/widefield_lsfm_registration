@@ -5,7 +5,7 @@ ML axis: mean left->right vector between the centroids of bilateral atlas struct
 orthogonalized to ML, pointing anterior (toward the olfactory bulb). DV = ML x AP, pointing dorsal.
 Lateral tilt > 0: the window hemisphere's lateral side faces the camera. AP tilt > 0: the camera axis leans
 toward anterior (the anterior cortex faces the camera more).
-Usage: python brain_axes.py PB105 results/PB105/init.json
+Usage: python brain_axes.py <brain> results/<brain>/init.json
 """
 import os
 import sys

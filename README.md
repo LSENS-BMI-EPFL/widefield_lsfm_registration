@@ -22,23 +22,26 @@ should fall in the matching area (here the barrel field, SSp-bfd).
 Python 3.9 and the packages in `requirements.txt`:
 
 ```bash
-conda create -n wlr -c conda-forge python=3.9 pip
-conda activate wlr
+git clone https://github.com/LSENS-BMI-EPFL/widefield_lsfm_registration.git
+cd widefield_lsfm_registration
+conda create -n widefield_reg -c conda-forge python=3.9 pip -y
+conda activate widefield_reg
 pip install -r requirements.txt
 ```
 
-The Perens LSFM atlas (`perens_lsfm_mouse_20um`) comes from [BrainGlobe](https://brainglobe.info). The code reads it
-as a folder with `annotation.npy`, `hemispheres.npy` and `metadata.json`.
+The Perens LSFM atlas (`perens_lsfm_mouse_20um`) comes from [BrainGlobe](https://brainglobe.info)
+(`brainglobe install -a perens_lsfm_mouse_20um`). The code reads it as a folder with `annotation.npy`,
+`hemispheres.npy` and `metadata.json`.
 
 ## Configuration
 
-All paths and settings are in `config.py`:
+All paths and settings are in `config.py`. Edit it before the first run:
 
 | Setting | What |
 |---|---|
 | `DATA` | Input folder, one subfolder per brain (see Inputs) |
 | `PERENS_ATLAS` | Perens atlas folder (above) |
-| `CACHE` | Working cache, about 2 GB per brain |
+| `CACHE` | Working cache, about 2 GB per brain (default: `cache/` next to the code) |
 | `RESULTS`, `FIGURES` | Output folders (default: `results/`, `figures/` next to the code) |
 | `HEMISPHERE` | Imaged hemisphere per brain (`"left"` / `"right"`, the animal's own side); `None` searches both |
 | `PRIORS` | Expected imaging tilt of the camera relative to the brain (default 30° lateral / 0° AP, σ 5°) and its weight |
@@ -46,11 +49,12 @@ All paths and settings are in `config.py`:
 | `LAYER` | Layer at which area borders are taken for the layer figures and the layer atlas-space maps: `"surface"`, `"l2/3"`, `"l4"`, `"l5"` (default) or `"l6"` |
 | `ACTIVITY_CLIM` | Colour range (ΔF/F) shared by every activity image; `None` = one common range from the data of all brains |
 | `ATLAS_VIEW_TILT` | Camera tilt (lateral, AP; deg) of the rotated atlas view; default = the imaging prior (30°, 0°) |
-| `WINDOW_MODE` | `"auto"`: cranial-window masks detected from the data; `"manual"`: hand-drawn polygons `WINDOW` (fitting) and `WINDOW_DISPLAY` (display, atlas mapping) |
+| `WINDOW_MODE` | `"auto"` (default): cranial-window masks detected from the data; `"manual"`: hand-drawn polygons `WINDOW` (fitting) and `WINDOW_DISPLAY` (display, atlas mapping) |
 | `WINDOW_FIT_MARGIN_PX` | Auto mode: the fitting mask is the detected window shrunk by this margin |
 
 `DATA`, `PERENS_ATLAS`, `CACHE` and `RESULTS` can also be set with the environment variables `WLR_DATA`, `WLR_ATLAS`,
-`WLR_CACHE` and `WLR_RESULTS`. A new brain needs only an entry in `HEMISPHERE` (and polygons in manual mode).
+`WLR_CACHE` and `WLR_RESULTS`. A new brain needs only an entry in `HEMISPHERE` (and polygons in manual mode). Set
+`WF_PIXEL_UM` for your microscope: it bounds the fitted scale.
 
 ## Inputs (per brain, in `DATA/<brain>/`)
 
@@ -65,7 +69,7 @@ All paths and settings are in `config.py`:
 ## Running
 
 ```bash
-./run_wf_registration.sh <brain>                 # e.g. ./run_wf_registration.sh PB105
+./run_wf_registration.sh <brain>                         # e.g. ./run_wf_registration.sh PB105
 PYTHON=/path/to/python ./run_wf_registration.sh <brain>  # with a specific interpreter
 ```
 
@@ -82,7 +86,7 @@ The view searches run 100–150 fits in parallel (one process per CPU core). A b
 | 7. Layer borders | `layer_boundaries.py` | Area borders at the layer set by `LAYER` (or `--layer`) instead of the surface |
 | 8. Standard space | `atlas_space.py` | Each widefield pixel → Perens atlas coordinates; data on the atlas dorsal view and on a rotated view (atlas turned to the camera tilt). Run for the surface and for `LAYER` |
 
-`atlas_space.py` accepts several brains (`python atlas_space.py PB105 PB104 --layer l5`) and then also overlays all of
+`atlas_space.py` accepts several brains (`python atlas_space.py PB104 PB105 --layer l5`) and then also overlays all of
 them on the standard views.
 
 Supporting modules: `surface.py` (surface projection for any view), `enhance.py` (vessel maps and window masks),
@@ -105,116 +109,36 @@ Supporting modules: `surface.py` (surface projection for any view), `enhance.py`
 | `figures/<brain>_<L>/` | Panels e–h with the borders at layer L (same crop, outline and size as the surface panels), surface vs layer borders (e2), `<L>_depth_um.npy`, `stats.json` |
 | `figures/atlas_space[_<L>]/` | Response and vessel maps on the Perens dorsal and rotated views, with surface borders (or the borders at layer L); response half-max contours of all brains; one colorbar |
 
-## Method
+Coordinates are in the Perens atlas, not the Allen CCF. The area IDs are shared with the CCF; comparing coordinates
+with CCF data needs a Perens → CCF transform.
 
-### Surface projection (`surface.py`)
+## Checking the result
 
-- **Mask and normalization.** The brain mask comes from the smoothed volume, thresholded halfway between the median
-  intensity inside and outside the registered atlas, then cleaned morphologically. Intensities are divided by the local
-  tissue level (Gaussian, σ = 152 µm).
-- **Grid.** The volume stays on brainreg's atlas grid (20 µm for the Perens atlas), the same grid as the registered
-  atlas. All lengths of the projection and the vessel maps are set in µm.
-- **Projection.** For a given view, the first surface along each ray is found and smoothed. The image is the mean
-  intensity 13–76 µm below it; surface vessels fade below ~100 µm.
-- **Labels.** Each pixel takes the shallowest atlas label 50–300 µm below the surface.
+Look at `figures/<brain>/overview.png` for every brain:
 
-Views are given as lateral and AP tilt relative to the brain's own axes:
-- **ML:** mean left→right vector between centroids of bilateral atlas structures.
-- **AP:** principal axis, pointing to the olfactory bulb.
-- **DV:** their cross product.
+- **Window outline.** The automatic window detection should follow the cranial window. If it does not, draw the
+  window by hand (`WINDOW_MODE = "manual"`, polygons in `config.py`).
+- **Vessel overlay** (panel c). LSFM and widefield vessels should line up across the window.
+- **Sensory response** (panel f). It should fall in the expected area (for whisker stimulation, SSp-bfd); `stats.json`
+  reports the share of the response inside it.
 
-### Window masks (`enhance.auto_window`)
+## How it works
 
-1. **Cortex signal.** Each pixel's trial-averaged ΔF/F is correlated with the cortex's shared time course (first the
-   image centre, then the best-correlated 10% of pixels). Cortex under the window shares it; bone, cement and the
-   window rim do not. Cortex = correlation > 0.3.
-2. **Cut lines.** Wide dark valleys of the widefield image (black top-hat, 31 px; narrow vessels removed by opening)
-   mark the sagittal sinus and the window rim. A watershed on the valley depth splits the cortex along them; the part
-   holding the best-correlated pixels is the window.
-3. **Outline.** Notches cut by large vessels are closed (disk, 16 px) and the outline is smoothed along its length
-   (Gaussian, σ 8 px).
-4. **Masks.** Shrunk by 3 px, the region is the fitting mask. Its convex outline (hull, smoothed) is the window used
-   for atlas mapping.
+1. The LSFM brain's surface is projected as the camera would see it, for a given viewing angle, and the surface blood
+   vessels are extracted (Frangi filter). The vessels of the widefield image are extracted the same way.
+2. A global search over viewing angles, in-plane rotation, scale and position gives a starting alignment from the
+   vessels alone.
+3. For each view on a grid of camera tilts, a 2D affine is fitted between the two vessel maps (masked normalized
+   cross-correlation, with a weak prior on the imaging angle); the best view is kept.
+4. The atlas labels registered to the LSFM brain are carried through the fitted view and affine into the widefield
+   image, and every widefield pixel is mapped into Perens atlas coordinates.
 
-### Vessel maps (`enhance.py`)
+The details are in [docs/how_it_works.md](docs/how_it_works.md).
 
-**LSFM:**
-1. **Mask.** Isocortex surface only, without steep edges or fissures.
-2. **Artifacts.** Log image, flat-fielded. Debris blobs, bubbles and holes are set to the neutral tissue level.
-3. **Vesselness.** Frangi filter, vessel widths 25–100 µm.
-4. **Network.** Hysteresis threshold (0.06 / 0.2). Small pieces and pieces running along the mask edge are removed.
+## Citation
 
-**Widefield.** Log image, flat-fielded inside the fitting mask, then Frangi-filtered (σ 2–4 px). Only long, large pial
-vessels are kept: the top 12% of the response, in segments at least 25 px long.
+If you use this code, please cite: [ADD: paper reference].
 
-### Starting transform (`initialize.py`)
+## Acknowledgements
 
-The fit is local, so it needs a start. The start comes from the vessels alone, without manual alignment or another
-brain.
-
-1. **Views.** The imaged hemisphere × lateral tilt 15–45° × AP tilt −15…+15°, in 5° steps.
-2. **Coarse search.** For each view, every in-plane rotation (full circle, 6° steps) × overall scale (bounded, below).
-   The translation comes from masked template matching, 5 peaks each.
-3. **Refinement.** The 4 best distinct placements of each view are refined (Powell, 2D affine) on the same objective as
-   the fit.
-
-The scale bound is needed: the camera magnification is fixed, so the bound only allows for tissue shrinkage and
-calibration error. Without it, the fit can inflate the LSFM map until a few large vessels of the opposite hemisphere
-line up.
-
-### Fit (`refine_local.py`)
-
-The transform from projection to widefield is a 2D affine.
-
-**Objective:**
-- Masked normalized cross-correlation (NCC) of the vessel maps inside the fitting mask.
-- Transforms where the LSFM cortex covers less than 85% of the window are penalized.
-- Scale anisotropy and shear are softly limited to 0.15.
-- **Imaging-angle prior.** 0.01 × [((lat − 30°)/5°)² + (AP/5°)²], so a 5° deviation costs 0.01 NCC.
-
-**Search** over a grid of views (lateral tilt 24–36°, AP tilt −20…+20°, 2° steps):
-1. **Start.** The starting transform is carried to every view in 3D.
-2. **First pass.** Local search: ±8° rotation, scale ±8%, translation ±25 px; then Powell refinement, coarse to fine.
-3. **Second pass.** Every view is re-fitted from the best first-pass solution, keeping the better result.
-4. **Choice.** The view with the best objective averaged over its 3 × 3 grid neighbourhood is chosen, so a single
-   lucky fit does not decide it.
-
-### Atlas mapping (`finalize.py`, `atlas_space.py`)
-
-**Widefield labels.** The projected labels are warped into the widefield image (nearest neighbour). For display, they
-are collapsed to cortical areas with a 7 × 7 mode filter.
-
-**Layer borders (`layers.py`, `layer_boundaries.py`).** For a deeper layer, each pixel follows its camera ray from the
-surface and takes the area of the first isocortex voxel at that layer or deeper, in the imaged hemisphere (at the
-medial edge, tilted rays would otherwise cross the fissure into the other hemisphere). Areas
-without the layer (no L4 in motor or frontal cortex) thus give the area of their next deeper layer; `stats.json`
-reports the share of such pixels (`from_deeper_layer_frac`). Pixels whose ray never meets the layer take the nearest label.
-
-**Standard space.** The region inside the outline of the widefield figures (panel e: the imaged hemisphere's cortex,
-also where it extends beyond the window) is mapped, not only the window:
-each pixel goes to an LSFM point (inverse affine + view), 50 µm below the surface or, for a layer, the point where its
-camera ray reaches that layer in the imaged hemisphere; then through the brainreg deformation fields into Perens
-coordinates. The data are shown on two views of the atlas: the dorsal view, and a rotated view in which the atlas brain
-is turned by the imaging-angle prior (`ATLAS_VIEW_TILT`, 30° lateral, the head tilt of the widefield imaging), so the
-map looks like the widefield image. Atlas borders are taken at the same layer along each view ray, and the brain's
-outline is drawn. The window is used for the checks and the half-max contours (the image edges carry artifacts).
-
-**Figures.** The outline in the widefield figures is the imaged hemisphere's cortex (isocortex labels of the
-projection, cut at the midline with brainreg's hemisphere labels), mapped into the widefield image. It can extend
-beyond the window. Area borders are smooth vector lines (1.1 pt): each area's mask is smoothed (Gaussian, 1.5 px) and
-its contour traced, so a shared border is drawn once. Every activity image (panels f and h, atlas space, every brain
-and layer) uses one colour scale and the atlas-space scheme: inferno, grey area borders, SSp-bfd in green.
-
-## Limitations
-
-- The vessels constrain the view only loosely; within that range, the imaging-angle prior decides the view.
-- The starting search relies on the scale bound. Set `WF_PIXEL_UM` for your microscope.
-- The automatic window detection was developed on two brains. Check the window outline in each new brain's figures,
-  and fall back to `WINDOW_MODE = "manual"` if it fails.
-- The 2D affine absorbs anisotropic clearing shrinkage only for the imaged surface.
-- Perens coordinates are not Allen CCF coordinates; comparing with CCF data needs a Perens → CCF transform. The area
-  IDs are shared.
-
-## Credits
-
-Lana Smith (LSENS, EPFL), building on an earlier pipeline by Clara Delandre, Paola Biocchi and Zhiyan Liao.
+This pipeline builds on an earlier one by Clara Delandre, Paola Biocchi and Zhiyan Liao.

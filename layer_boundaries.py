@@ -6,7 +6,7 @@ surface ones where the cortex is tilted against the view (lateral S1): the ray c
 its way down. Pixels whose ray never meets the layer (fissure walls, brain edge) take the nearest label.
 The panels have the same crop, outline and size as the surface panels of make_figure.py.
 
-Usage: python layer_boundaries.py PB105 [--layer l5] [--transform results/PB105_transform.json]
+Usage: python layer_boundaries.py <brain> [--layer l5] [--transform results/<brain>_transform.json]
 Writes figures/<brain>_<L>/ (L = surface, L2-3, L4, L5, L6): e/f/g/h panels as in make_figure.py with the layer's
 borders, a surface-vs-layer comparison (e2), atlas_area_labels_widefield_<L>.npy, <L>_depth_um.npy (depth of the
 layer below the surface along the ray), stats.json; and results/<brain>_atlas_labels_widefield_<L>.npy (structure id

@@ -1,8 +1,8 @@
-"""Panels for the vessel-registration methods figure (iDISCO/LSFM -> widefield -> atlas).
+"""Result figures of one brain (LSFM -> widefield -> atlas).
 
-Usage: python make_figure.py PB105 [transform.json] [tag]
+Usage: python make_figure.py <brain> [transform.json] [tag]
 Writes figures/<brain><tag>/<panel>.png (300 dpi) + .pdf, and a composite overview.png.
-Each panel is saved without titles so it can be assembled/labelled in Illustrator/Inkscape.
+Each panel is saved without titles, so it can be assembled into a figure.
 """
 import os
 import sys
@@ -379,4 +379,4 @@ def main(brain, transform=None, tag=""):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "PB105", *sys.argv[2:4])
+    main(sys.argv[1], *sys.argv[2:4])

@@ -10,7 +10,7 @@ the widefield vessels only (no manual alignment, no other brain):
 The best candidate is written as the start for refine_local.py; its placement also tells brain_axes.py which hemisphere
 is under the window.
 Only the hemisphere in config.HEMISPHERE is searched when it is set; the scale bound comes from config.WF_PIXEL_UM.
-Usage: python initialize.py PB105 [--lat 15:45:5] [--ap -15:15:5] [--view-prior lat0:ap0:sl:sa]
+Usage: python initialize.py <brain> [--lat 15:45:5] [--ap -15:15:5] [--view-prior lat0:ap0:sl:sa]
        (defaults: config.PRIORS)
 Writes results/<brain>/init.json.
 """

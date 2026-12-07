@@ -4,7 +4,7 @@ Vessel channel: brainreg's downsampled.tiff (the registered channel, already on 
 orientation), put back into the original sample orientation. It is not resampled: the volume and the registered atlas
 share one grid (surface.VOX_UM = atlas resolution).
 Atlas: registered_atlas_original_orientation.tiff (same grid), flipped along axis 0 like the vessel volume.
-Usage: python load_cache.py PB105
+Usage: python load_cache.py <brain>
 """
 import sys, os, json, numpy as np, tifffile
 import config as C

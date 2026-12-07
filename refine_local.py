@@ -1,6 +1,6 @@
 """Local registration around a starting transform, over 3D view angles and the 2D affine.
 
-Usage: python refine_local.py PB105 --init results/PB105/init.json [--lat=24:36:2] [--ap=-20:20:2]
+Usage: python refine_local.py <brain> --init results/<brain>/init.json [--lat=24:36:2] [--ap=-20:20:2]
 The objective is vessel NCC - imaging-angle prior (config.PRIORS).
 """
 import os

@@ -1,6 +1,6 @@
 """Write the final per-brain outputs from a refine_local.py result.
 
-Usage: python finalize.py PB105 results/PB105/local.json [affine|similarity]
+Usage: python finalize.py <brain> results/<brain>/local.json [affine|similarity]
 Writes results/<brain>_transform.json (transform, view in code and anatomical angles, scores, wS1 control)
 and results/<brain>_atlas_labels_widefield.{npy,tif} (Allen IDs per widefield pixel).
 """

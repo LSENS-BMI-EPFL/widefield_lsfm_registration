@@ -156,7 +156,6 @@ def _masked_smooth(x, m, s):
 
 
 # LSFM vessel network. Lengths in um (converted to projection px with surface.vox), areas in um^2.
-# The values equal the earlier settings in px on the 25.33 um grid.
 NETWORK = dict(sigmas_um=(25.3, 38.0, 50.7, 76.0, 101.3), lo=0.06, hi=0.2, min_size_um2=25650, max_slope=1.5,
                slope_sigma_um=127, edge_um=127, edge_keep_um=177, valley_um=63, valley_sigma_um=203,
                valley_min_um2=128300, valley_dilate_um=101, open_um=51, flat_sigma_um=253, blob_dilate_um=51,

@@ -5,20 +5,20 @@ Chain for each widefield pixel:
   point in the iDISCO volume (cache grid = the registered-atlas grid, 20 um, original orientation, flipped like
   cache/<brain>_anno20.npy) --axis swap/flip--> brainreg's downsampled grid ('asr')
   --deformation_field_{0,1,2}.tiff--> Perens atlas coordinates (mm).
-The depth depends on the layer (--layer): "surface" maps the point 50 um below the visible surface (as before); a
+The depth depends on the layer (--layer): "surface" maps the point 50 um below the visible surface; a
 deeper layer maps the point where the pixel's camera ray first reaches that layer, in the imaged hemisphere
 (layers.layer_projection): the same point that gives the pixel its area in layer_boundaries.py.
 Checks: deformation fields reproduce registered_atlas.tiff labels exactly; the axis mapping
-reg[a, s, r] == orig[O0-1-s, O1-1-a, r] holds exactly (both verified 2026-10-21).
+reg[a, s, r] == orig[O0-1-s, O1-1-a, r] holds exactly.
 
 Two views of the atlas:
-  dorsal   straight from above (anterior up, the animal's left on the left), as before
+  dorsal   straight from above (anterior up, the animal's left on the left)
   rotated  the same, with the atlas brain turned by the imaging-angle prior (config.ATLAS_VIEW_TILT, 30 deg lateral
            toward the imaged hemisphere), so lateral cortex (barrel field) is seen face-on as in the widefield image.
-Atlas borders: "surface" = the areas just below the surface (as before); a layer = the areas where each view ray
+Atlas borders: "surface" = the areas just below the surface; a layer = the areas where each view ray
 reaches that layer. The brain's outline (silhouette in the view) is drawn as well.
 
-Usage: python atlas_space.py PB105 PB104 [--layer l5]
+Usage: python atlas_space.py <brain> [<brain> ...] [--layer l5]
 The mapped region is the outline of the widefield figures (make_figure.figure_region: the imaged hemisphere's cortex
 in the image, also where it extends beyond the window), not only the window; the window is used for the checks and the
 half-max contours.
@@ -336,7 +336,7 @@ def main(brains, layer="surface"):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("brains", nargs="*", default=["PB105", "PB104"])
+    ap.add_argument("brains", nargs="+")
     ap.add_argument("--layer", default="surface", help=f"one of {layers.LAYERS}")
     a = ap.parse_args()
     main(a.brains, a.layer)
