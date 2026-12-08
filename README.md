@@ -141,4 +141,4 @@ If you use this code, please cite: [ADD: paper reference].
 
 ## Acknowledgements
 
-This pipeline builds on an earlier one by Clara Delandre, Paola Biocchi and Zhiyan Liao.
+This pipeline builds on an earlier one by Clara Delandre, Paola Biocchi, Zhiyan Liao and Pol Bech.
