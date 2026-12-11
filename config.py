@@ -11,7 +11,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 DATA = os.environ.get("WLR_DATA", "/path/to/data")                          # one folder per brain (see above)
-PERENS_ATLAS = os.environ.get("WLR_ATLAS", "/path/to/perens_lsfm_mouse_20um")  # annotation.npy, hemispheres.npy, metadata.json
+PERENS_ATLAS = os.environ.get("WLR_ATLAS", "/path/to/perens_lsfm_mouse_20um")  # BrainGlobe atlas folder as installed (see atlas_space.load_atlas)
 CACHE = os.environ.get("WLR_CACHE", os.path.join(HERE, "cache"))             # ~2 GB per brain
 RESULTS = os.environ.get("WLR_RESULTS", os.path.join(HERE, "results"))
 FIGURES = os.path.join(HERE, "figures")
@@ -23,7 +23,7 @@ WINDOW_FIT_MARGIN_PX = 3
 # Manual mode only: hand-drawn polygons (x, y) on the widefield image, one entry per brain.
 # WINDOW: the cranial window without bone, cement and window edges (used for fitting).
 # WINDOW_DISPLAY: the full visible window (display and atlas mapping); falls back to WINDOW if missing.
-# Example: WINDOW = {"PB105": [(30, 72), (80, 56), (150, 50), (205, 60), (238, 82), (266, 118), ...]}
+# Example: WINDOW = {"brain1": [(30, 72), (80, 56), (150, 50), (205, 60), (238, 82), (266, 118), ...]}
 WINDOW = {}
 WINDOW_DISPLAY = {}
 # Imaging priors (same rig for every brain). Command-line flags of initialize.py / refine_local.py override them.
@@ -34,10 +34,9 @@ PRIORS = dict(
 )
 # Imaged hemisphere ("left" / "right", the animal's own side; None = search both). Read against brainreg's
 # registered_hemispheres.tiff, so the orientation given to brainreg must be correct (not mirrored).
-# One entry per brain.
-HEMISPHERE = {
-    "PB105": "left",
-}
+# One entry per brain; the common activity colour range (ACTIVITY_CLIM = None) is taken over these brains.
+# Example: HEMISPHERE = {"brain1": "left", "brain2": "right"}
+HEMISPHERE = {}
 # Widefield pixel size at the sample (um): camera pixel x binning / magnification. None = not calibrated, then the
 # fitted scale is bounded by WF_PIXEL_UM_CLEARED_UNCALIBRATED. The LSFM side is the atlas grid (20 um, see surface.py).
 WF_PIXEL_UM = None

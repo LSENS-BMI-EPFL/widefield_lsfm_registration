@@ -57,6 +57,9 @@ def activity_clim():
         v = d[enhance.window_mask(b, d.shape, display=True)]
         lo.append(np.percentile(v, 2))
         hi.append(np.percentile(v, 99.8))
+    if not lo:
+        raise SystemExit("no brain with stim_trial_avg.npy in config.HEMISPHERE: add the brain there, "
+                         "or set config.ACTIVITY_CLIM")
     return float(min(lo)), float(max(hi))
 
 

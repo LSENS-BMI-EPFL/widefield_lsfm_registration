@@ -48,10 +48,31 @@ RES_MM = 0.020
 SURFACE_LABEL_VOX = 3      # atlas views, "surface": label 3 voxels (60 um) below the surface (layer 1 is thin)
 
 
+def _atlas_volume(name):
+    """<name>.npy if present (memory-mapped), else <name>.tiff; None if neither exists."""
+    for path, read in ((f"{C.PERENS_ATLAS}/{name}.npy", lambda f: np.load(f, mmap_mode="r")),
+                       (f"{C.PERENS_ATLAS}/{name}.tiff", tifffile.imread)):
+        if os.path.exists(path):
+            return read(path)
+    return None
+
+
 def load_atlas():
+    """The Perens atlas folder: either the BrainGlobe folder as installed (annotation.tiff, structures.json,
+    metadata.json; no hemispheres file, as the atlas is symmetric) or an export with annotation.npy, hemispheres.npy
+    and the structures in metadata.json."""
     meta = json.load(open(f"{C.PERENS_ATLAS}/metadata.json"))
-    return dict(annotation=np.load(f"{C.PERENS_ATLAS}/annotation.npy", mmap_mode="r"),
-                hemispheres=np.load(f"{C.PERENS_ATLAS}/hemispheres.npy", mmap_mode="r"), meta=meta)
+    if "structures" not in meta:
+        meta["structures"] = {str(s["id"]): dict(acronym=s["acronym"], name=s["name"], path=s["structure_id_path"])
+                              for s in json.load(open(f"{C.PERENS_ATLAS}/structures.json"))}
+    meta.setdefault("left_hemisphere_value", 1)
+    meta.setdefault("right_hemisphere_value", 2)
+    annotation = _atlas_volume("annotation")
+    hemispheres = _atlas_volume("hemispheres")
+    if hemispheres is None:          # symmetric BrainGlobe atlas: right half (low axis-2 index) 2, left half 1
+        hemispheres = np.full(annotation.shape, meta["right_hemisphere_value"], np.uint8)
+        hemispheres[..., annotation.shape[2] // 2:] = meta["left_hemisphere_value"]
+    return dict(annotation=annotation, hemispheres=hemispheres, meta=meta)
 
 
 def widefield_to_atlas_mm(brain, transform, region, layer="surface"):

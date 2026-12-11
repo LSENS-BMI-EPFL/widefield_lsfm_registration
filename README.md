@@ -30,8 +30,10 @@ pip install -r requirements.txt
 ```
 
 The Perens LSFM atlas (`perens_lsfm_mouse_20um`) comes from [BrainGlobe](https://brainglobe.info)
-(`brainglobe install -a perens_lsfm_mouse_20um`). The code reads it as a folder with `annotation.npy`,
-`hemispheres.npy` and `metadata.json`.
+(`brainglobe install -a perens_lsfm_mouse_20um`). Set `PERENS_ATLAS` to the installed folder
+(`~/.brainglobe/perens_lsfm_mouse_20um_v<version>/`); the code reads its `annotation.tiff`, `structures.json` and
+`metadata.json`. A folder with `annotation.npy` and `hemispheres.npy` (and the structures in `metadata.json`) also
+works and loads faster.
 
 ## Configuration
 
@@ -69,7 +71,7 @@ All paths and settings are in `config.py`. Edit it before the first run:
 ## Running
 
 ```bash
-./run_wf_registration.sh <brain>                         # e.g. ./run_wf_registration.sh PB105
+./run_wf_registration.sh <brain>                         # e.g. ./run_wf_registration.sh brain1
 PYTHON=/path/to/python ./run_wf_registration.sh <brain>  # with a specific interpreter
 ```
 
@@ -86,7 +88,7 @@ The view searches run 100–150 fits in parallel (one process per CPU core). A b
 | 7. Layer borders | `layer_boundaries.py` | Area borders at the layer set by `LAYER` (or `--layer`) instead of the surface |
 | 8. Standard space | `atlas_space.py` | Each widefield pixel → Perens atlas coordinates; data on the atlas dorsal view and on a rotated view (atlas turned to the camera tilt). Run for the surface and for `LAYER` |
 
-`atlas_space.py` accepts several brains (`python atlas_space.py PB104 PB105 --layer l5`) and then also overlays all of
+`atlas_space.py` accepts several brains (`python atlas_space.py brain1 brain2 --layer l5`) and then also overlays all of
 them on the standard views.
 
 Supporting modules: `surface.py` (surface projection for any view), `enhance.py` (vessel maps and window masks),
@@ -134,10 +136,6 @@ Look at `figures/<brain>/overview.png` for every brain:
    image, and every widefield pixel is mapped into Perens atlas coordinates.
 
 The details are in [docs/how_it_works.md](docs/how_it_works.md).
-
-## Citation
-
-If you use this code, please cite: [ADD: paper reference].
 
 ## Acknowledgements
 
